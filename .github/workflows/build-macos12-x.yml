@@ -83,7 +83,13 @@ jobs:
       - name: Verify macOS 12 floor
         run: |
           set -euo pipefail
-          app="$(ls -d out/mac*/Orca.app | head -1)"
+          # electron-builder writes the packaged bundle under dist/mac*/, not out/.
+          app="$(ls -d dist/mac*/Orca.app 2>/dev/null | head -1 || true)"
+          if [ -z "$app" ]; then
+            echo "no packaged app bundle found under dist/"
+            ls -la dist || true
+            exit 1
+          fi
           echo "app=$app"
           floor="$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$app/Contents/Info.plist")"
           echo "LSMinimumSystemVersion=$floor"
