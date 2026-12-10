@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Build Orca for macOS 12 (Monterey) x64 on a local Mac, verify the 12.0 floor,
-# then publish the artifacts to the orca-x release repository.
+# Build Orca for macOS 12 (Monterey) x64 on a local Mac, verify the 12.0 floor and
+# the shipped architectures, then publish the artifacts to the orca-x release repository.
 #
 # Usage:
 #   bash scripts/build-macos12-local.sh [--skip-install] [--no-publish] [--tag 1.4.214-x1] [--workdir DIR]
@@ -8,6 +8,11 @@
 # Requirements: macOS host, Node 24, pnpm 12.18.0, git, Xcode 16 (Swift 6 tools for
 # native/computer-use-macos), Rust toolchain, and gh CLI + GH_TOKEN for publishing.
 # Mirrors .github/workflows/build-macos12-x.yml step by step.
+#
+# Note on the build host: the packaged native helpers are produced per host
+# architecture (native/provider-exec and friends land in <platform>-<arch> dirs),
+# so building the x64 target on an Apple Silicon Mac can ship arm64-only helpers.
+# The architecture gate below refuses to publish such a build.
 set -euo pipefail
 
 REPO_SLUG="${ORCA_SRC_REPO:-dehengxu/orca}"
@@ -25,7 +30,7 @@ while [ $# -gt 0 ]; do
     --no-publish) PUBLISH=0 ;;
     --workdir) WORKDIR="$2"; shift ;;
     --tag) TAG="$2"; shift ;;
-    -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
   shift
@@ -108,6 +113,24 @@ for b in "$app/Contents/MacOS"/*; do
   echo "--- $b"
   otool -l "$b" 2>/dev/null | grep -A4 LC_BUILD_VERSION | grep -E 'minos|platform' || true
 done
+
+log "Verify every shipped Mach-O carries x86_64"
+bad=0
+while IFS= read -r bin; do
+  if ! file -b "$bin" | grep -q "Mach-O"; then
+    continue
+  fi
+  archs="$(lipo -archs "$bin" 2>/dev/null || echo unknown)"
+  if ! echo "$archs" | tr ' ' '\n' | grep -qx x86_64; then
+    echo "ARCH MISMATCH: $bin -> $archs" >&2
+    bad=1
+  fi
+done < <(find "$app" -type f \( -name '*.dylib' -o -name '*.so' -o -perm -u+x \) 2>/dev/null)
+if [ "$bad" -ne 0 ]; then
+  echo "some shipped binaries lack x86_64; refusing to publish this build" >&2
+  exit 1
+fi
+echo "arch check: every Mach-O in the app carries x86_64"
 
 log "Artifacts"
 ls -lh dist/*.dmg dist/*.zip
