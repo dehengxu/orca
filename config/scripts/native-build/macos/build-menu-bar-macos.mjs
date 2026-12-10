@@ -44,7 +44,7 @@ export function buildMenuBarApp({
   buildSwiftCliHelper({
     nativeDir: 'menu-bar-macos',
     executable: 'orca-menu-bar',
-    minimumMacOSVersion: '13.4',
+    minimumMacOSVersion: '12.0',
     argv: [...(singleArch ? ['--single-arch'] : []), '--output', executable]
   })
   mkdirSync(path.join(appPath, 'Contents'), { recursive: true })
