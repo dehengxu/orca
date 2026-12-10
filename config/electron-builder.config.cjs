@@ -156,6 +156,13 @@ const isLinuxAdhoc = process.env.ORCA_LINUX_ADHOC === '1'
 const isLinuxDevChannel = isLinuxHourly || isLinuxAdhoc
 const isMacRelease = process.env.ORCA_MAC_RELEASE === '1' || isMacHourly || isMacAdhoc
 const isLinuxArm64Release = process.env.ORCA_LINUX_ARM64_RELEASE === '1'
+
+// The macOS 12 (Monterey) line builds x64 only: its Intel runner has no arm64 native
+// variants, so the dual-arch target list below fails the packaging guard.
+const macTargetArchs = (process.env.ORCA_MAC_ARCHS || 'x64,arm64')
+  .split(',')
+  .map((value) => value.trim())
+  .filter(Boolean)
 const localBuildVersion =
   isMacRelease || isWinDevChannel || isLinuxDevChannel
     ? undefined
@@ -999,11 +1006,11 @@ module.exports = {
     target: [
       {
         target: 'dmg',
-        arch: ['x64', 'arm64']
+        arch: macTargetArchs
       },
       {
         target: 'zip',
-        arch: ['x64', 'arm64']
+        arch: macTargetArchs
       }
     ]
   },

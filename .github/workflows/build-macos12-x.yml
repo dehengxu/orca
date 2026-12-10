@@ -77,6 +77,7 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
           ORCA_BUILD_COMMIT: ${{ github.sha }}
           ORCA_LOCAL_BUILD_VERSION: 1.4.214-x1
+          ORCA_MAC_ARCHS: 'x64'
         run: pnpm exec electron-builder --config config/electron-builder.config.cjs --mac --x64 --publish never
 
       - name: Verify macOS 12 floor
