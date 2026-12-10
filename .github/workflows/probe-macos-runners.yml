@@ -1,0 +1,41 @@
+name: Probe macOS runners
+
+on:
+  push:
+    branches:
+      - main-x
+    paths:
+      - '.github/workflows/probe-macos-runners.yml'
+  workflow_dispatch:
+
+jobs:
+  probe:
+    name: ${{ matrix.os }}
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - macos-13
+          - macos-14
+          - macos-15
+          - macos-26
+          - macos-15-intel
+          - macos-13-large
+          - macos-14-large
+          - macos-15-xlarge
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - name: Probe toolchain
+        run: |
+          {
+            echo "### probe ${{ matrix.os }}"
+            echo "- uname: $(uname -m)"
+            echo "- macos: $(sw_vers -productVersion 2>/dev/null)"
+            echo "- xcode: $(xcodebuild -version 2>/dev/null | head -1)"
+            echo "- swift: $(swift --version 2>&1 | head -1)"
+            echo "- cargo: $(cargo --version 2>&1)"
+            echo "- rust-targets: $(rustup target list --installed 2>/dev/null | tr '\n' ' ')"
+            echo "- node: $(node --version 2>&1)"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
