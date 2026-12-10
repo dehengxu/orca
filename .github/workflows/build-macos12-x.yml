@@ -58,6 +58,10 @@ jobs:
           pnpm install --no-frozen-lockfile
           pnpm rebuild electron || true
 
+      # mobile/ is an independent pnpm workspace (excluded from the root one), so the root
+      # install leaves its node_modules missing; out/mobile-web is required by electron-builder.
+      - uses: ./.github/actions/install-mobile-dependencies
+
       - name: Build desktop assets
         run: pnpm run build:desktop:assets
 
