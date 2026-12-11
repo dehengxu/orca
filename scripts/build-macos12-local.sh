@@ -92,16 +92,25 @@ log "Ensure Electron runtime"
 pnpm run ensure:electron-runtime
 
 log "Package macOS app (x64, deployment target 12.0)"
+# ORCA_MAC_ARCHS=x64 keeps electron-builder from also packaging darwin/arm64:
+# on an Intel host those native variants are not installed and the build aborts.
 NODE_ENV=production \
 CSC_IDENTITY_AUTO_DISCOVERY=false \
 MACOS_DEPLOYMENT_TARGET=12.0 \
 MACOSX_DEPLOYMENT_TARGET=12.0 \
 ORCA_BUILD_COMMIT="$SHA" \
 ORCA_LOCAL_BUILD_VERSION="$VERSION" \
+ORCA_MAC_ARCHS=x64 \
   pnpm exec electron-builder --config config/electron-builder.config.cjs --mac --x64 --publish never
 
 log "Verify macOS 12 floor"
-app="$(ls -d out/mac*/Orca.app | head -1)"
+# electron-builder writes the packaged bundle under dist/mac*/, not out/.
+app="$(ls -d dist/mac*/Orca.app 2>/dev/null | head -1 || true)"
+if [ -z "$app" ]; then
+  echo "no packaged app bundle found under dist/" >&2
+  ls -la dist >&2 || true
+  exit 1
+fi
 echo "app=$app"
 floor="$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$app/Contents/Info.plist")"
 echo "LSMinimumSystemVersion=$floor"
@@ -140,7 +149,7 @@ if [ "$PUBLISH" -eq 1 ]; then
   log "Publish to $RELEASE_REPO (tag $TAG)"
   if ! command -v gh >/dev/null 2>&1; then
     echo "gh CLI missing; publish manually with:" >&2
-    echo "  gh release create $TAG dist/*.dmg dist/*.zip dist/SHA256SUMS.txt --repo $RELEASE_REPO \\" >&2
+    echo "  gh release create $TAG dist/*.dmg dist/*.zip dist/SHA256SUMS.txt --repo $RELEASE_REPO \\\\" >&2
     echo "    --title 'Orca $VERSION (macOS 12, x64)' --notes 'macOS 12 (Monterey) x64, unsigned'" >&2
   else
     if gh release view "$TAG" --repo "$RELEASE_REPO" >/dev/null 2>&1; then
