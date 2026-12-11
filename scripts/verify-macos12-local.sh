@@ -3,12 +3,12 @@
 # install the dmg, check the 12.0 floor, launch the app, report whether it runs.
 #
 # Usage:
-#   bash scripts/verify-macos12-local.sh [--dmg PATH] [--repo dehengxu/orca-x] [--tag 1.4.214-x1] [--keep]
+#   bash scripts/verify-macos12-local.sh [--dmg PATH] [--repo ffstreet/orca-x] [--tag 1.4.214-x1] [--keep]
 #
 # Exit code: 0 = the app launched, 1 = it did not.
 set -euo pipefail
 
-REPO="${ORCA_RELEASE_REPO:-dehengxu/orca-x}"
+REPO="${ORCA_RELEASE_REPO:-ffstreet/orca-x}"
 TAG="${ORCA_RELEASE_TAG:-1.4.214-x1}"
 DMG=""
 KEEP=0
