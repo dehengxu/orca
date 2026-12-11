@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build Orca for macOS 12 (Monterey) x64 on a local Mac, verify the 12.0 floor and
-# the shipped architectures, then publish the artifacts to the orca-x release repository.
+# the shipped architectures, then publish the artifacts to the ffstreet/orca-x release repository.
 #
 # Usage:
 #   bash scripts/build-macos12-local.sh [--skip-install] [--no-publish] [--tag 1.4.214-x1] [--workdir DIR]
@@ -17,7 +17,7 @@ set -euo pipefail
 
 REPO_SLUG="${ORCA_SRC_REPO:-dehengxu/orca}"
 BRANCH="${ORCA_SRC_BRANCH:-main-x}"
-RELEASE_REPO="${ORCA_RELEASE_REPO:-dehengxu/orca-x}"
+RELEASE_REPO="${ORCA_RELEASE_REPO:-ffstreet/orca-x}"
 VERSION="${ORCA_LOCAL_BUILD_VERSION:-1.4.214-x1}"
 TAG="${ORCA_RELEASE_TAG:-$VERSION}"
 WORKDIR="${ORCA_WORKDIR:-$HOME/orca-macos12-build}"
