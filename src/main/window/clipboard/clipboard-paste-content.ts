@@ -11,7 +11,7 @@ import {
   type ReadClipboardPasteContentOptions
 } from '../../../shared/clipboard/clipboard-paste-content'
 
-/** One clipboard.read() per paste: on macOS each read waits on the pasteboard, and a stalled source app holds main for each one. */
+/** One clipboard read per paste: on macOS each read waits on the pasteboard, and a stalled source app holds main for each one. */
 export async function readClipboardPasteContent(
   options: ReadClipboardPasteContentOptions = {},
   /** Text-only senders (dashboard popouts) never get file, HTML or image access. */
@@ -19,7 +19,7 @@ export async function readClipboardPasteContent(
 ): Promise<ClipboardPasteContent> {
   const reader = clipboardFormatSnapshot()
   const text = await assertClipboardTextWithinLimitWithYield(
-    await readClipboardPlainText({ ...reader, readText: () => clipboard.readText() }),
+    await readClipboardPlainText({ ...reader, readText: async () => clipboard.readText() }),
     options
   )
   if (textOnly) {

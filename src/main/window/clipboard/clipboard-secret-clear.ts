@@ -38,9 +38,9 @@ export function createSecretClipboardClearer<Timer>(
 
 /** Wired to the system clipboard, for clipboard:writeSecretText. */
 export const clearSecretFromClipboard = createSecretClipboardClearer({
-  readText: () => clipboard.readText(),
+  readText: async () => clipboard.readText(),
   // The same publisher wrote the secret: on Wayland only its helper owns the clipboard.
   clear: () => publishClipboardText('', 'ordinary'),
   setTimer: (run, ms) => setTimeout(run, ms),
-  clearTimer: (timer) => clearTimeout(timer)
+  clearTimer: (timer) => clearTimeout(timer as unknown as Parameters<typeof clearTimeout>[0])
 })
