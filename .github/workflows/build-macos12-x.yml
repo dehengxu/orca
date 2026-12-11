@@ -1,16 +1,9 @@
 name: Build macOS 12 (x64)
 
 on:
-  push:
-    branches:
-      - main-x
-    paths:
-      - '.github/workflows/build-macos12-x.yml'
-      - 'package.json'
-      - 'pnpm-workspace.yaml'
-      - 'config/electron-builder.config.cjs'
-      - 'config/scripts/native-build/**'
-      - 'native/computer-use-macos/Package.swift'
+  # The macOS 12 x64 build runs on a local Mac via scripts/build-macos12-local.sh.
+  # A push to main-x must not start a macOS runner build, so there is no push
+  # trigger here; dispatch this workflow by hand only when a CI build is wanted.
   workflow_dispatch:
     inputs:
       publish_release:
